@@ -4,13 +4,51 @@
 article{height:48vh;height:48svh;max-height:480px;background:center/cover url(dxb.jpg);position:relative;overflow:hidden;border-bottom:3px solid #49edff}label{display:inline-block;background:#031931ed;border-radius:20px;padding:7px 16px;margin-top:10px;letter-spacing:2px;font-size:13px}#loot{position:absolute;inset:0;display:grid;align-content:center;background:radial-gradient(#94550dd9,#071934f5);font-size:23px;animation:pop .4s}#loot span{font-size:78px}#loot[hidden]{display:none}@keyframes pop{from{transform:scale(.6);opacity:0}}
 section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px solid #275577;font-size:14px}section span{display:block;font-size:30px}.lead{border-color:gold;background:#674322;box-shadow:0 0 15px #ffd70042}p{margin:0 10px;color:#a6f6ff;font-size:14px;min-height:38px}#price{font-size:30px}time{background:#cc4036;border-radius:14px;padding:6px 12px;font-size:20px}button{touch-action:manipulation;cursor:pointer;background:linear-gradient(#ffe97a,#ffad08);border:2px solid #fff08b;box-shadow:0 4px #b75a0a;color:#091c38;font:900 19px system-ui;padding:14px 8px;border-radius:18px;flex:2}button+button{flex:1;background:#105475;border-color:#27bfcf;color:white;box-shadow:0 4px #062235;font-size:16px}button:disabled{opacity:.6}small{display:block;padding:10px;color:#acccdf}footer{padding-top:5px}@media(max-height:740px){article{height:40vh}section,header,footer{padding:7px 12px}section span{font-size:22px}button{padding:10px 4px}}
 </style>
-<main><header><strong>LOST <em>& RICH</em></strong><aside id="cash"></aside></header>
+<link rel="stylesheet" href="lobby.css">
+<main id="home">
+<header><button id="profile"></button><aside id="wallet"></aside></header>
+<h1>LOST <em>& RICH</em></h1>
+<div id="terminal"><label>DXB　✈　DUBAÏ</label></div>
+<button id="play">Jouer aux enchères　›</button>
+<small>Solo　•　2 adversaires simulés　•　12 s</small>
+<button id="ticket"></button>
+<nav><button class="minor" id="album">Collection</button><button class="minor" id="account">Mon compte</button></nav>
+</main>
+<dialog id="panel">
+<h2 id="heading"></h2>
+<div id="edit">
+<input id="nickname" aria-label="Pseudo" maxlength="16" placeholder="Ton pseudo">
+<select id="avatar" aria-label="Avatar"><option>😎 Pilote</option><option>🦊 Renard</option><option>🐯 Tigre</option><option>👩🏽‍🚀 Astronaute</option></select>
+<button id="apply">Enregistrer</button>
+</div>
+<div id="grid"></div>
+<p id="detail"></p>
+<div id="login">
+<small id="status"></small>
+<div id="credentials">
+<input id="email" aria-label="E-mail" placeholder="Adresse e-mail" autocomplete="email" type="email">
+<input id="pwd" aria-label="Mot de passe" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<button id="signin">Se connecter</button>
+<button id="signup" class="minor">Créer un compte</button>
+<button id="google" class="minor">Continuer avec Google</button>
+<button id="reset" class="minor">Mot de passe oublié</button>
+<button id="guest" class="minor">Activer le compte anonyme</button>
+</div>
+<button id="verify" class="minor">Envoyer le lien de vérification</button>
+<button id="logout" class="minor">Déconnexion</button>
+<p id="message" role="status"></p>
+</div>
+<button id="close" class="minor">Fermer</button>
+</dialog>
+<main id="game" hidden><header><strong>LOST <em>& RICH</em></strong><aside id="cash"></aside></header>
 <article><label id="tag"></label><div id="loot" hidden></div></article>
 <section><div><span>🧔🏽</span>Marco</div><div><span>👩🏻</span>Lina</div><div><span>😎</span>Toi</div></section>
 <p id="info" aria-live="polite"></p><header><div id="price"></div><time id="clock"></time></header>
-<footer><button id="action"></button><button id="alt"></button></footer><small id="stats"></small></main>
+<footer><button id="action"></button><button id="alt"></button></footer><small id="stats"></small><button id="back" class="minor">Accueil</button></main>
 <script defer src="vendor/firebase-app-compat-11.10.0.js"></script>
 <script defer src="firebase-init.js"></script>
+<script defer src="vendor/auth.js"></script>
+<script defer src="lobby.js"></script>
 <script>
 const el=id=>document.getElementById(id),items=[['🧦','Chaussettes',15],['🧢','Casquette',65],['👟','Baskets',130],['📷','Appareil photo',180],['🎧','Casque studio',240],['⌚','Montre vintage',310],['💍','Bague en or',560],['💎','Diamant légendaire',1500]]
 let save={cash:1000,seen:[],wins:0},timer,owner,price,left,item,limit
@@ -29,8 +67,8 @@ function buttons(a,f,b,g){
 function round(){
  el('loot').hidden=true
  owner=0;price=50;left=12
- item=items[save.wins===0?5:Math.floor(Math.random()*7+(Math.random()<.12?1:0))]
- limit=save.wins===0?100:75+25*Math.floor(Math.random()*7)
+ item=items[save.wins===0&&!save.played?5:Math.floor(Math.random()*7+(Math.random()<.12?1:0))]
+ limit=save.wins===0&&!save.played?100:75+25*Math.floor(Math.random()*7)
  el('tag').textContent='✈ DUBAÏ  •  '+(2+Math.floor(Math.random()*9))+' KG'
  el('info').textContent='Achète la valise et revends son contenu à profit.'
  paint()
@@ -38,11 +76,13 @@ function round(){
 }
 function bid(i){
  owner=i;price+=25;paint()
+ el('alt').disabled=i===2
  el('info').textContent=['Marco mène','Lina mène','Tu mènes'][i]+' à '+price+' $'
  el('action').disabled=i===2||save.cash<price+25
  if(save.cash<price+25&&i!==2)el('info').textContent='Solde insuffisant pour surenchérir.'
 }
 function start(){
+ el('back').hidden=true
  buttons('Enchérir +25 $',()=>bid(2),'Passer',finish)
  el('info').textContent='Marco ouvre à 50 $. À toi de jouer !'
  timer=setInterval(()=>{
@@ -58,7 +98,13 @@ function finish(){
  let won=owner===2
  el('clock').textContent='Terminé'
  el('info').textContent=won?'Adjugé ! Découvre ton butin.':['Marco','Lina'][owner]+' remporte la valise.'
- buttons('Ouvrir la valise',()=>{
+ if(won) buttons('Ouvrir la valise',()=>reveal(null))
+ else {
+ el('info').textContent='Le rival va-t-il revendre plus cher que sa mise ?'
+ buttons('Oui, bénéfice',()=>reveal(true),'Non',()=>reveal(false))
+ }
+ function reveal(guess){
+ save.played=true
  let [icon,name,value]=item
  el('loot').hidden=false
  el('loot').innerHTML='<span>'+icon+'</span>'+name+'<b>'+value+' $</b>'
@@ -67,11 +113,23 @@ function finish(){
  if(!save.seen.includes(name))save.seen.push(name)
  el('info').textContent='Revente automatique • '+(value>=price?'Bénéfice +':'Perte ')+(value-price)+' $'
  if(save.cash<75){save.cash+=250;el('info').textContent+=' • Aide +250 $'}
- try{localStorage.lostRich=JSON.stringify(save)}catch{}
+ persist()
  paint();el('clock').textContent='Vendu'
  }
+ else {
+ persist()
+ const correct=guess===(value>price)
+ let bonus=false
+ if(correct){
+ save.flair=(save.flair||0)+1
+ if(save.flair===3){save.cash+=100;save.flair=0;bonus=true}
+ persist()
+ }
+ el('info').textContent=bonus?'Défi réussi ! +100 $':(correct?'Bien vu ! ':'Raté ! ')+'Revente '+value+' $ pour '+price+' $ • Flair '+(save.flair||0)+'/3'
+ paint()
+ }
+ el('back').hidden=false
  buttons('Valise suivante',round)
- })
+ }
 }
-round()
 </script></html>
