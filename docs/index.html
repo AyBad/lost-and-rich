@@ -1,0 +1,75 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><title>Lost & Rich • Dubaï</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#13547b,#031326 75%);color:white;font:700 16px system-ui;text-align:center}main{max-width:480px;margin:auto;background:linear-gradient(#124b6b,#041832);min-height:100vh;box-shadow:0 0 70px #0006}header,section,footer{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:10px}strong{font:italic 1000 23px system-ui;letter-spacing:-1px;text-shadow:0 3px #813908}b,em{color:#ffd457}aside{background:#031931;padding:7px 12px;border:1px solid #fecc57;border-radius:30px}
+article{height:48vh;height:48svh;max-height:480px;background:center/cover url(dxb.jpg);position:relative;overflow:hidden;border-bottom:3px solid #49edff}label{display:inline-block;background:#031931ed;border-radius:20px;padding:7px 16px;margin-top:10px;letter-spacing:2px;font-size:13px}#loot{position:absolute;inset:0;display:grid;align-content:center;background:radial-gradient(#94550dd9,#071934f5);font-size:23px;animation:pop .4s}#loot span{font-size:78px}#loot[hidden]{display:none}@keyframes pop{from{transform:scale(.6);opacity:0}}
+section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px solid #275577;font-size:14px}section span{display:block;font-size:30px}.lead{border-color:gold;background:#674322;box-shadow:0 0 15px #ffd70042}p{margin:0 10px;color:#a6f6ff;font-size:14px;min-height:38px}#price{font-size:30px}time{background:#cc4036;border-radius:14px;padding:6px 12px;font-size:20px}button{touch-action:manipulation;cursor:pointer;background:linear-gradient(#ffe97a,#ffad08);border:2px solid #fff08b;box-shadow:0 4px #b75a0a;color:#091c38;font:900 19px system-ui;padding:14px 8px;border-radius:18px;flex:2}button+button{flex:1;background:#105475;border-color:#27bfcf;color:white;box-shadow:0 4px #062235;font-size:16px}button:disabled{opacity:.6}small{display:block;padding:10px;color:#acccdf}footer{padding-top:5px}@media(max-height:740px){article{height:40vh}section,header,footer{padding:7px 12px}section span{font-size:22px}button{padding:10px 4px}}
+</style>
+<main><header><strong>LOST <em>& RICH</em></strong><aside id="cash"></aside></header>
+<article><label id="tag"></label><div id="loot" hidden></div></article>
+<section><div><span>🧔🏽</span>Marco</div><div><span>👩🏻</span>Lina</div><div><span>😎</span>Toi</div></section>
+<p id="info" aria-live="polite"></p><header><div id="price"></div><time id="clock"></time></header>
+<footer><button id="action"></button><button id="alt"></button></footer><small id="stats"></small></main>
+<script>
+const el=id=>document.getElementById(id),items=[['🧦','Chaussettes',15],['🧢','Casquette',65],['👟','Baskets',130],['📷','Appareil photo',180],['🎧','Casque studio',240],['⌚','Montre vintage',310],['💍','Bague en or',560],['💎','Diamant légendaire',1500]]
+let save={cash:1000,seen:[],wins:0},timer,owner,price,left,item,limit
+try{save=JSON.parse(localStorage.lostRich)||save}catch{}
+function paint(){
+ el('cash').textContent='🪙 '+save.cash+' $'
+ el('stats').textContent='Solo • 2 robots  ·  '+save.wins+' victoires  ·  Collection '+save.seen.length+'/8'
+ el('price').textContent=price+' $'
+ el('clock').textContent='0:'+String(left).padStart(2,'0')
+ document.querySelectorAll('section div').forEach((d,i)=>d.classList.toggle('lead',i===owner))
+}
+function buttons(a,f,b,g){
+ for(let [id,str,fn] of [['action',a,f],['alt',b,g]]){
+ let node=el(id);node.hidden=!str;node.disabled=false;node.textContent=str;node.onclick=fn
+ }}
+function round(){
+ el('loot').hidden=true
+ owner=0;price=50;left=12
+ item=items[save.wins===0?5:Math.floor(Math.random()*7+(Math.random()<.12?1:0))]
+ limit=save.wins===0?100:75+25*Math.floor(Math.random()*7)
+ el('tag').textContent='✈ DUBAÏ  •  '+(2+Math.floor(Math.random()*9))+' KG'
+ el('info').textContent='Achète la valise et revends son contenu à profit.'
+ paint()
+ buttons('Lancer l’enchère',start,'Scanner',()=>el('info').textContent='Scan gratuit • '+(item[2]<150?'Tissu détecté':item[2]<300?'Électronique détectée':'Objet précieux détecté'))
+}
+function bid(i){
+ owner=i;price+=25;paint()
+ el('info').textContent=['Marco mène','Lina mène','Tu mènes'][i]+' à '+price+' $'
+ el('action').disabled=i===2||save.cash<price+25
+ if(save.cash<price+25&&i!==2)el('info').textContent='Solde insuffisant pour surenchérir.'
+}
+function start(){
+ buttons('Enchérir +25 $',()=>bid(2),'Passer',finish)
+ el('info').textContent='Marco ouvre à 50 $. À toi de jouer !'
+ timer=setInterval(()=>{
+ if(document.hidden)return
+ left--
+ if(left===0)return finish()
+ if(left>=3&&left%3===0&&price<limit)bid(owner===1?0:1)
+ paint()
+ },1000)
+}
+function finish(){
+ clearInterval(timer);left=0;paint()
+ let won=owner===2
+ el('clock').textContent='Terminé'
+ el('info').textContent=won?'Adjugé ! Découvre ton butin.':['Marco','Lina'][owner]+' remporte la valise.'
+ buttons('Ouvrir la valise',()=>{
+ let [icon,name,value]=item
+ el('loot').hidden=false
+ el('loot').innerHTML='<span>'+icon+'</span>'+name+'<b>'+value+' $</b>'
+ if(won){
+ save.cash+=value-price;save.wins++
+ if(!save.seen.includes(name))save.seen.push(name)
+ el('info').textContent='Revente automatique • '+(value>=price?'Bénéfice +':'Perte ')+(value-price)+' $'
+ if(save.cash<75){save.cash+=250;el('info').textContent+=' • Aide +250 $'}
+ try{localStorage.lostRich=JSON.stringify(save)}catch{}
+ paint();el('clock').textContent='Vendu'
+ }
+ buttons('Valise suivante',round)
+ })
+}
+round()
+</script></html>
