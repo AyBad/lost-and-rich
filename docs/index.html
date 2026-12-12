@@ -9,6 +9,8 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <section><div><span>🧔🏽</span>Marco</div><div><span>👩🏻</span>Lina</div><div><span>😎</span>Toi</div></section>
 <p id="info" aria-live="polite"></p><header><div id="price"></div><time id="clock"></time></header>
 <footer><button id="action"></button><button id="alt"></button></footer><small id="stats"></small></main>
+<script defer src="vendor/firebase-app-compat-11.10.0.js"></script>
+<script defer src="firebase-init.js"></script>
 <script>
 const el=id=>document.getElementById(id),items=[['🧦','Chaussettes',15],['🧢','Casquette',65],['👟','Baskets',130],['📷','Appareil photo',180],['🎧','Casque studio',240],['⌚','Montre vintage',310],['💍','Bague en or',560],['💎','Diamant légendaire',1500]]
 let save={cash:1000,seen:[],wins:0},timer,owner,price,left,item,limit
