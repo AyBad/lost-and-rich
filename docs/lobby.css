@@ -46,3 +46,17 @@ article:not(.model) #loot span{animation:launch .85s ease-out}
 #grid img{display:block;width:100%;border-radius:8px;margin-bottom:6px}
 #grid small{padding:3px}
 #price{font-size:clamp(20px,6.6vw,30px)}
+#home #terminal{height:min(37svh,360px)}
+#home .journey{margin:8px 5%}
+#home .journey button{padding:9px 5px;font-size:14px}
+#passport progress{display:block;width:90%;height:6px;margin:5px auto 0;accent-color:#ffd151}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:7px 0}
+.stamps div{font-size:12px;padding:8px 2px;background:#082441;border:1px dashed #74b0c5;border-radius:9px}
+.stamps .done{background:#ffdf88;color:#183346;border:2px solid #ffb446}
+.stamps div:last-child{grid-column:span 2}
+.job{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #ffffff30;text-align:left;gap:6px;padding:10px 0}
+.job b{white-space:nowrap}
+#travel .route{display:flex;align-items:center;text-align:left;background:#071e39;color:white;gap:12px;padding:6px;border:1px solid #39859c;box-shadow:none}
+.route img{width:82px;height:60px;border-radius:10px;object-fit:cover}
+.route small{padding:3px 0;font-size:12px}
+#travel:empty{display:none}

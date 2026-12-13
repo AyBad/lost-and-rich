@@ -11,11 +11,13 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <div id="terminal"><label>DXB　✈　DUBAÏ</label></div>
 <button id="play">Jouer aux enchères　›</button>
 <small>Solo　•　2 adversaires simulés　•　12 s</small>
+<nav class="journey"><button class="minor" id="passport"></button><button class="minor" id="themes"></button></nav>
 <button id="ticket"></button>
 <nav><button class="minor" id="album">Collection</button><button class="minor" id="account">Mon compte</button></nav>
 </main>
 <dialog id="panel">
 <h2 id="heading"></h2>
+<div id="travel" hidden></div>
 <div id="edit">
 <input id="nickname" aria-label="Pseudo" maxlength="16" placeholder="Ton pseudo">
 <select id="avatar" aria-label="Avatar"><option>😎 Pilote</option><option>🦊 Renard</option><option>🐯 Tigre</option><option>👩🏽‍🚀 Astronaute</option></select>
@@ -48,6 +50,7 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <script defer src="vendor/firebase-app-compat-11.10.0.js"></script>
 <script defer src="firebase-init.js"></script>
 <script defer src="vendor/auth.js"></script>
+<script src="journey.js"></script>
 <script src="cargo.js"></script>
 <script defer src="vendor/engine.js"></script>
 <script defer src="treasures.js"></script>
@@ -59,7 +62,7 @@ let save={cash:1000,seen:[],wins:0},timer,owner,price,left,item,limit
 try{save=JSON.parse(localStorage.lostRich)||save}catch{}
 function paint(){
  el('cash').textContent='🪙 '+save.cash+' $'
- el('stats').textContent='Solo • 2 robots  ·  '+save.wins+' victoires  ·  Collection '+save.seen.length+'/'+items.length
+ el('stats').textContent='Niv. '+level(journey())+' · '+journey().xp%100+'/100 XP · '+save.wins+' victoires · Album '+save.seen.length+'/'+items.length
  el('price').textContent=price+' $'
  el('clock').textContent='0:'+String(left).padStart(2,'0')
  document.querySelectorAll('section div').forEach((d,i)=>d.classList.toggle('lead',i===owner))
@@ -69,16 +72,17 @@ function buttons(a,f,b,g){
  let node=el(id);node.hidden=!str;node.disabled=false;node.textContent=str;node.onclick=fn
  }}
 function round(){
- setupCase()
+ plan();scanned=false;setupCase()
  el('loot').hidden=true
  owner=0;price=50;left=12
- const first=save.wins===0&&!save.played
+ const first=theme===0&&save.wins===0&&!save.played
  cargo=pack(first)
  limit=first?100:75+25*Math.floor(Math.random()*7)
- el('tag').textContent='✈ DUBAÏ  •  '+(cargo.length+Math.floor(Math.random()*4))+' KG'
- el('info').textContent='Scanne la valise pour estimer son contenu.'
+ el('tag').textContent=themes[theme][0]+' • '+(cargo.length+Math.floor(Math.random()*4))+' KG'
+ el('info').textContent=themes[theme][6]+(bonusTrip?' · Billet VIP':'')+(journey().pocket?' · Double fond garanti':'')
  paint()
- buttons('Lancer l’enchère',start,'Scanner',scan)
+ buttons('Lancer l’enchère',start,theme===6?'Verrouillé':journey().hints?'Expert':'Scanner',scan)
+ el('alt').disabled=theme===6
 }
 function bid(i){
  owner=i;price+=25;paint()

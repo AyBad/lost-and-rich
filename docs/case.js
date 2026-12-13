@@ -5,6 +5,7 @@ function buildCase(){
  camera.position.set(0,5.2,10);camera.lookAt(0,.24,0)
  const navy=0x102343,gold=0xffb52a,orange=0xde430e
  function place(parent,o,x=0,y=0,z=0){parent.add(o);o.position.set(x,y,z);return o}
+ const shells=[],ribs=[]
  function part(p,g,c,x,y,z){
  const metal=c===gold
  const m=new T.MeshStandardMaterial({color:c,roughness:metal?.26:.34,metalness:metal?.47:.09})
@@ -18,6 +19,7 @@ function buildCase(){
  outgoingLight+=metalnessFactor*diffuseColor.rgb*(smoothstep(-.4,.15,ray.y)*.73+.24);
  #include <opaque_fragment>`)
  }
+ if(c===orange)shells.push(m);if(c===0xff6825)ribs.push(m)
  return place(p,new T.Mesh(g,m),x,y,z)}
  function box(p,c,w,h,d,x,y,z,r=.07){return part(p,new T.RoundedBoxGeometry(w,h,d,2,r),c,x,y,z)}
  place(scene,new T.HemisphereLight(0xfffaff,0x9396ec,.86))
@@ -109,6 +111,29 @@ function buildCase(){
  const o=part(scene,new T.OctahedronGeometry(.055),gold,0,0,0)
  o.material.emissive.set(0xffb538);return o
  })
+ const code=place(lid,new T.Group())
+ const ornaments=themes.map(()=>place(code,new T.Group()))
+ for(let i=1;i<=6;i++){
+ const root=ornaments[i]
+ for(const sign of [-1,1]){
+ const x=sign*1.94
+ if(i===1){
+ for(let j=0;j<5;j++)box(root,gold,.09,.04,.32+j%3*.22,x+.103*(j-2),1.09,1.48)
+ }else if(i===2){
+ for(const z of [.95,1.45,1.95])box(root,gold,.29,.04,.29,x,1.095,z).rotation.y=.785
+ }else if(i===3){
+ for(const angle of [0,Math.PI/2])box(root,0x33ffee,.16,.07,.61,x,1.1,1.5).rotation.y=angle
+ }else if(i===4){
+ const dial=part(root,new T.TorusGeometry(.244,.035,8,32),gold,x,1.11,1.5)
+ dial.rotation.x=Math.PI/2;box(root,0xf13e21,.09,.04,.39,x,1.11,1.5).rotation.y=.45
+ }else if(i===5){
+ for(let j=0;j<9;j++)box(root,gold,.065,.045,.065,x,1.1,.69+j*.2)
+ }else{
+ box(root,0xa447ff,.34,.06,.34,x,1.09,1.5).rotation.y=.785
+ box(root,navy,.188,.07,.188,x,1.1,1.5).rotation.y=.785
+ }
+ }
+ }
  const carrier=place(scene,new T.Group()),prizes=[]
  // Contact shading follows the suitcase instead of the camera.
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=512;shadowCanvas.height=384
@@ -183,6 +208,13 @@ function buildCase(){
  const clamp=x=>Math.max(0,Math.min(x,1)),ease=x=>.5-.5*Math.cos(Math.PI*clamp(x))
  return {
  reset(){
+ const [,tag,shell,rib]=themes[theme]
+ shells.forEach(m=>m.color.set(shell));ribs.forEach(m=>m.color.set(rib))
+ ornaments.forEach((o,i)=>o.visible=i===theme)
+ ctx.fillStyle='#ffedbd';ctx.fillRect(0,0,350,158)
+ ctx.fillStyle='#122846';ctx.font='900 132px sans-serif';ctx.fillText(tag,26,149,315)
+ tex.needsUpdate=true
+
  cancelAnimationFrame(frameId)
  opening=false;inspecting=false;turn=0;bag.rotation.y=-.38;lid.rotation.x=0;locks.forEach(l=>l.rotation.x=0)
  bag.position.y=-.19;bag.scale.setScalar(1)
@@ -282,5 +314,5 @@ function setupCase(){
  secret=save.wins===0||Math.random()<.2
  el('spin').hidden=false
  try{model??=buildCase();model.reset()}
- catch{model=null;el('spin').hidden=true;el('stage').parentNode.classList.remove('model')}
+ catch{model=null;el('spin').hidden=true;el('stage').parentNode.classList.remove('model');el('stage').parentNode.style.backgroundImage='url(routes/'+theme+'.jpg)'}
 }

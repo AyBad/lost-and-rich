@@ -12,11 +12,15 @@ const items=[
  ['🪙','Lingot 999,9',2300,4],['📿','Collier de perles',694,3],['👑','Diadème rubis',3100,4],
  ['⏳','Sablier ancien',187,2],['🔮','Orbe impérial',8900,5],['👑','Couronne du désert',12500,5]
 ]
-let cargo=[]
+let cargo=[],scanned=false
 function pack(first){
  if(first)return [items[13],items[9],items[5]]
  const count=2+Math.floor(Math.random()**2*7),pool=items.slice(),out=[]
- const weights=[500,250,150,70,28,2]
+ const weights=themes[theme][5]
+ if(theme>0&&theme<6&&Math.random()<.72){
+ const ids=themes[theme][4],pick=items[ids[Math.floor(Math.random()*ids.length)]]
+ pool.splice(pool.indexOf(pick),1);out.push(pick)
+ }
  while(out.length<count){
  const choices=weights.map((w,i)=>pool.some(o=>o[3]===i)?w:0)
  let roll=Math.random()*choices.reduce((a,b)=>a+b)
@@ -28,11 +32,18 @@ function pack(first){
  return out.sort((a,b)=>a[3]-b[3]||a[2]-b[2])
 }
 function scan(){
+ if(theme===6||scanned)return
+ scanned=true
+ if(journey().hints){
+ journey().hints--;persist()
+ el('info').textContent='Expert · '+cargo.length+' objets · Revente '+cargo.reduce((v,o)=>v+o[2],0)+' $'
+ return
+ }
  const signals=cargo.map(o=>o[3]>=3?'★':o[3]===2?'◆':'●')
  el('info').textContent=signals.join(' ')+'  ·  '+cargo.length+' objets · '+(signals.includes('★')?'Fort signal de valeur':signals.includes('◆')?'Signal moyen':'Signal faible')
 }
 function showCargo(guess,won){
- const total=cargo.reduce((sum,o)=>sum+o[2],0),extra=won&&secret?75:0
+ const total=cargo.reduce((sum,o)=>sum+o[2],0),extra=won&&(secret||journey().pocket)?75:0
  const net=total+extra-price
  let report='',cursor=0,running=0,waiting,countAnim,finished=false
  // Commit the entire result once. Animation callbacks only affect presentation.
@@ -49,6 +60,7 @@ function showCargo(guess,won){
  if(bonus){save.cash+=100;save.flair=0}
  report=bonus?'Défi réussi ! +100 $':(correct?'Bien vu ! ':'Raté ! ')+'Flair '+(save.flair||0)+'/3'
  }
+ const xpNote=award(won,guess===(total>price),net,scanned)
  persist()
  const automatic=!matchMedia('(prefers-reduced-motion: reduce)').matches
  function counter(a,b){
@@ -69,7 +81,7 @@ function showCargo(guess,won){
  if(finished)return
  finished=true;clearTimeout(waiting);cancelAnimationFrame(countAnim)
  paint()
- el('info').textContent=report+' · Mise '+price+' $'
+ el('info').textContent=report+' · Mise '+price+' $ · '+xpNote
  el('clock').textContent=won?'Vendu':'Rival'
  el('price').textContent='Total '+total+' $'
  el('back').hidden=false

@@ -9,7 +9,7 @@ w.HTMLDialogElement.prototype.showModal=function(){}
 w.HTMLDialogElement.prototype.close=function(){}
 const $=id=>w.document.getElementById(id),click=id=>$(id).click()
 const saved=()=>JSON.parse(w.localStorage.lostRich)
-w.eval(read('cargo.js')+'\n'+w.document.querySelector('script:not([src])').textContent+'\n'+read('case.js')+'\n'+read('lobby.js')+'\nwindow.pack=pack;window.pick=a=>cargo=a.map(i=>items[i]);')
+w.eval(read('journey.js')+'\n'+read('cargo.js')+'\n'+w.document.querySelector('script:not([src])').textContent+'\n'+read('case.js')+'\n'+read('lobby.js')+'\nwindow.pack=pack;window.pick=a=>cargo=a.map(i=>items[i]);')
 const found=new Set(),sizes=new Set()
 for(let i=0;i<10000;i++){
  const a=w.pack(false);assert(a.length>=2&&a.length<=8);assert.equal(new Set(a).size,a.length)
@@ -29,4 +29,6 @@ for(let i=0;i<3;i++){
 }
 assert.equal(saved().cash,1440);assert.equal(saved().seen.length,3)
 console.log('OK: 10000 packs, first sale, skip, album, 3 predictions and bonus')
+click("passport");click("take");const received=saved().cash;assert(received>=1540);click("take");assert.equal(saved().cash,received);click("close")
+click("themes");$("travel").querySelector("[data-choice='6']")?.click();click("play");assert($("alt").disabled)
 w.close()

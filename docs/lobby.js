@@ -11,10 +11,11 @@ function home(){
  el('profile').textContent=(save.avatar||'😎 Pilote').split(' ')[0]+' '+(save.nick||'Voyageur')+'  ✎'
  el('wallet').textContent='🪙 '+save.cash+' $'
  el('ticket').innerHTML='✦　Défi Flair　'+(save.flair||0)+'/3　·　+100 $<span>Devine si ton rival fera un bénéfice.</span>'
+ displayTrip()
  el('album').textContent='Collection '+save.seen.length+'/'+items.length
 }
 function openPanel(id,title,detail=''){
- for(const name of ['edit','grid','login'])el(name).hidden=name!==id
+ for(const name of ['edit','grid','login','travel'])el(name).hidden=name!==id
  el('detail').textContent=detail
  el('heading').textContent=title
  panel.showModal()
@@ -51,6 +52,7 @@ function selectProfile(user){
  if(active)return
  const next=user?'lr:'+user.uid:'lostRich'
  if(next!==key){
+ if(panel.open)panel.close()
  key=next
  try{save=JSON.parse(localStorage.getItem(key))||{cash:1000,seen:[],wins:0}}
  catch{save={cash:1000,seen:[],wins:0}}
@@ -69,7 +71,7 @@ selectProfile(null)
 try{
  auth=firebase.auth()
  auth.languageCode='fr'
- auth.onAuthStateChanged(u=>{if(!pending)selectProfile(u)})
+ auth.onAuthStateChanged(u=>{if(!pending){selectProfile(u);welcome()}})
 }catch{el('status').textContent='Connexion indisponible'}
 async function connect(mode){
  if(pending)return
@@ -107,3 +109,9 @@ async function connect(mode){
  }
 }
 for(const mode of ['signin','signup','google','guest','verify','reset','logout'])el(mode).onclick=()=>connect(mode)
+
+el('passport').onclick=passport
+el('themes').onclick=choose
+setTimeout(welcome,1200)
+window.addEventListener('pageshow',()=>{if(!active)displayTrip()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!active){displayTrip();welcome()}})
