@@ -49,6 +49,7 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <script defer src="firebase-init.js"></script>
 <script defer src="vendor/auth.js"></script>
 <script defer src="vendor/engine.js"></script>
+<script defer src="treasures.js"></script>
 <script defer src="case.js"></script>
 <script defer src="lobby.js"></script>
 <script>
@@ -112,7 +113,7 @@ function finish(){
  let [icon,name,value]=item
  const rarity=value>=1000?'Légendaire':value>=500?'Épique':value>=240?'Rare':'Commun'
  el('loot').hidden=false
- el('loot').innerHTML='<span>'+icon+'</span>'+name+'<b>'+value+' $</b><small>'+rarity+(extra?' • Poche secrète +75 $':'')+'</small>'
+ el('loot').innerHTML=(model?'':'<span>'+icon+'</span>')+name+'<b>'+value+' $</b><small>'+rarity+(extra?' • Poche secrète +75 $':'')+'</small>'
  if(won){
  save.cash+=value+extra-price;save.wins++
  if(!save.seen.includes(name))save.seen.push(name)
