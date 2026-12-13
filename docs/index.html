@@ -41,13 +41,15 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <button id="close" class="minor">Fermer</button>
 </dialog>
 <main id="game" hidden><header><strong>LOST <em>& RICH</em></strong><aside id="cash"></aside></header>
-<article><label id="tag"></label><div id="loot" hidden></div></article>
+<article><canvas id="stage"></canvas><button id="spin" class="minor">↻ Tourner la valise</button><label id="tag"></label><div id="loot" hidden></div></article>
 <section><div><span>🧔🏽</span>Marco</div><div><span>👩🏻</span>Lina</div><div><span>😎</span>Toi</div></section>
 <p id="info" aria-live="polite"></p><header><div id="price"></div><time id="clock"></time></header>
-<footer><button id="action"></button><button id="alt"></button></footer><small id="stats"></small><button id="back" class="minor">Accueil</button></main>
+<footer><button id="action"></button><button id="alt"></button></footer><small id="stats"></small><button class="minor" id="sound">Son coupé</button><button id="back" class="minor">Accueil</button></main>
 <script defer src="vendor/firebase-app-compat-11.10.0.js"></script>
 <script defer src="firebase-init.js"></script>
 <script defer src="vendor/auth.js"></script>
+<script defer src="vendor/engine.js"></script>
+<script defer src="case.js"></script>
 <script defer src="lobby.js"></script>
 <script>
 const el=id=>document.getElementById(id),items=[['🧦','Chaussettes',15],['🧢','Casquette',65],['👟','Baskets',130],['📷','Appareil photo',180],['🎧','Casque studio',240],['⌚','Montre vintage',310],['💍','Bague en or',560],['💎','Diamant légendaire',1500]]
@@ -65,6 +67,7 @@ function buttons(a,f,b,g){
  let node=el(id);node.hidden=!str;node.disabled=false;node.textContent=str;node.onclick=fn
  }}
 function round(){
+ setupCase()
  el('loot').hidden=true
  owner=0;price=50;left=12
  item=items[save.wins===0&&!save.played?5:Math.floor(Math.random()*7+(Math.random()<.12?1:0))]
@@ -103,15 +106,17 @@ function finish(){
  el('info').textContent='Le rival va-t-il revendre plus cher que sa mise ?'
  buttons('Oui, bénéfice',()=>reveal(true),'Non',()=>reveal(false))
  }
- function reveal(guess){
+ function reveal(guess){unpack(won,guess,settle)}
+ function settle(guess,extra){
  save.played=true
  let [icon,name,value]=item
+ const rarity=value>=1000?'Légendaire':value>=500?'Épique':value>=240?'Rare':'Commun'
  el('loot').hidden=false
- el('loot').innerHTML='<span>'+icon+'</span>'+name+'<b>'+value+' $</b>'
+ el('loot').innerHTML='<span>'+icon+'</span>'+name+'<b>'+value+' $</b><small>'+rarity+(extra?' • Poche secrète +75 $':'')+'</small>'
  if(won){
- save.cash+=value-price;save.wins++
+ save.cash+=value+extra-price;save.wins++
  if(!save.seen.includes(name))save.seen.push(name)
- el('info').textContent='Revente automatique • '+(value>=price?'Bénéfice +':'Perte ')+(value-price)+' $'
+ el('info').textContent='Bilan total • '+(value+extra>=price?'Bénéfice +':'Perte ')+(value+extra-price)+' $'
  if(save.cash<75){save.cash+=250;el('info').textContent+=' • Aide +250 $'}
  persist()
  paint();el('clock').textContent='Vendu'

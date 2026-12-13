@@ -24,3 +24,15 @@ dialog p{min-height:0;margin:10px 0}
 #status{overflow-wrap:anywhere}
 #back{margin:6px;width:90%}
 @media(max-height:700px){#terminal{height:39svh}h1{font-size:30px}#play{padding:9px}}
+#stage{display:none;width:100%;height:100%;touch-action:none}
+.model{background:radial-gradient(ellipse at 50% 65%,#0b9da7,#103359 61%,#071830)}
+.model #stage{display:block}
+article #tag{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+#spin{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);padding:8px 14px;white-space:nowrap;font-size:13px}
+#loot[hidden]{display:none}
+#loot{background:radial-gradient(#643c29aa,#041029db);text-shadow:0 2px 6px #051128}
+#loot span{filter:drop-shadow(0 0 16px #ffcf52)}
+#loot small{color:#fff3be}
+#dust{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:184px;height:138px;border-radius:48%;touch-action:none;cursor:crosshair}
+#sound{font-size:13px;padding:8px;margin:6px}
+@media(prefers-reduced-motion:reduce){#loot{animation:none}}
