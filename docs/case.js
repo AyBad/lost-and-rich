@@ -160,7 +160,7 @@ function buildCase(){
  }
  frameId=requestAnimationFrame(still)
  }
- let drag=null,opening=false,frameId
+ let inspecting=false,turn=0,drag=null,opening=false,frameId
  function draw(){renderer.render(scene,camera)}
  function resize(){
  let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return
@@ -171,14 +171,20 @@ function buildCase(){
  }
  window.addEventListener('resize',resize)
  canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)}
- canvas.onpointermove=e=>{if(drag!==null&&!opening){bag.rotation.y+=(e.clientX-drag)*.016;drag=e.clientX;draw()}}
+ canvas.onpointermove=e=>{
+ if(drag===null)return
+ const delta=(e.clientX-drag)*.016
+ if(inspecting){turn+=delta;carrier.rotation.y+=delta}
+ else if(!opening)bag.rotation.y+=delta
+ drag=e.clientX;draw()
+ }
  canvas.onlostpointercapture=()=>drag=null
  el('spin').onclick=()=>{if(!opening){bag.rotation.y+=Math.PI/3;draw()}}
  const clamp=x=>Math.max(0,Math.min(x,1)),ease=x=>.5-.5*Math.cos(Math.PI*clamp(x))
  return {
  reset(){
  cancelAnimationFrame(frameId)
- opening=false;bag.rotation.y=-.38;lid.rotation.x=0;locks.forEach(l=>l.rotation.x=0)
+ opening=false;inspecting=false;turn=0;bag.rotation.y=-.38;lid.rotation.x=0;locks.forEach(l=>l.rotation.x=0)
  bag.position.y=-.19;bag.scale.setScalar(1)
  base.position.y=-.96;ring.position.y=-.83
  carrier.visible=halo.visible=false;light.intensity=0;sparks.forEach(o=>o.visible=false)
@@ -223,7 +229,7 @@ function buildCase(){
  carrier.visible=halo.visible=f>.47
  carrier.position.set(.32*burst*Math.sin(sec*4),-.62+2.18*rise+.16*glide+.072*Math.sin(after*2.7),.12+rise*1.62)
  carrier.scale.setScalar(.045+1.015*rise+.06*glide)
- carrier.rotation.set(-.6+.26*rise+.1*Math.sin(after*2.2),(rise-1)*Math.PI*2+.24+.48*Math.sin(after*1.85),-.12*burst+.06*Math.sin(after*2))
+ carrier.rotation.set(-.6+.26*rise+.1*Math.sin(after*2.2),(rise-1)*Math.PI*2+.24+turn+.48*Math.sin(after*1.85),-.12*burst+.06*Math.sin(after*2))
  halo.position.copy(carrier.position);halo.position.z-=.71
  halo.scale.setScalar(2.6+rise*2.6);halo.material.opacity=.8-.23*rise
  fire.position.set(0,-.37+.68*burst,1.22)
@@ -248,7 +254,7 @@ function buildCase(){
  if(!clicked&&f>.18){tone(440);clicked=true}
  if(!chimed&&f>.49){tone(698);chimed=true}
  draw()
- if(!finished&&f>=1){finished=true;done()}
+ if(!finished&&f>=1){finished=true;inspecting=true;done()}
  if(!reduced)frameId=requestAnimationFrame(frame)
  }
  frame(start)
