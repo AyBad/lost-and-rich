@@ -48,17 +48,18 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <script defer src="vendor/firebase-app-compat-11.10.0.js"></script>
 <script defer src="firebase-init.js"></script>
 <script defer src="vendor/auth.js"></script>
+<script src="cargo.js"></script>
 <script defer src="vendor/engine.js"></script>
 <script defer src="treasures.js"></script>
 <script defer src="case.js"></script>
 <script defer src="lobby.js"></script>
 <script>
-const el=id=>document.getElementById(id),items=[['🧦','Chaussettes',15],['🧢','Casquette',65],['👟','Baskets',130],['📷','Appareil photo',180],['🎧','Casque studio',240],['⌚','Montre vintage',310],['💍','Bague en or',560],['💎','Diamant légendaire',1500]]
+const el=id=>document.getElementById(id)
 let save={cash:1000,seen:[],wins:0},timer,owner,price,left,item,limit
 try{save=JSON.parse(localStorage.lostRich)||save}catch{}
 function paint(){
  el('cash').textContent='🪙 '+save.cash+' $'
- el('stats').textContent='Solo • 2 robots  ·  '+save.wins+' victoires  ·  Collection '+save.seen.length+'/8'
+ el('stats').textContent='Solo • 2 robots  ·  '+save.wins+' victoires  ·  Collection '+save.seen.length+'/'+items.length
  el('price').textContent=price+' $'
  el('clock').textContent='0:'+String(left).padStart(2,'0')
  document.querySelectorAll('section div').forEach((d,i)=>d.classList.toggle('lead',i===owner))
@@ -71,12 +72,13 @@ function round(){
  setupCase()
  el('loot').hidden=true
  owner=0;price=50;left=12
- item=items[save.wins===0&&!save.played?5:Math.floor(Math.random()*7+(Math.random()<.12?1:0))]
- limit=save.wins===0&&!save.played?100:75+25*Math.floor(Math.random()*7)
- el('tag').textContent='✈ DUBAÏ  •  '+(2+Math.floor(Math.random()*9))+' KG'
- el('info').textContent='Achète la valise et revends son contenu à profit.'
+ const first=save.wins===0&&!save.played
+ cargo=pack(first)
+ limit=first?100:75+25*Math.floor(Math.random()*7)
+ el('tag').textContent='✈ DUBAÏ  •  '+(cargo.length+Math.floor(Math.random()*4))+' KG'
+ el('info').textContent='Scanne la valise pour estimer son contenu.'
  paint()
- buttons('Lancer l’enchère',start,'Scanner',()=>el('info').textContent='Scan gratuit • '+(item[2]<150?'Tissu détecté':item[2]<300?'Électronique détectée':'Objet précieux détecté'))
+ buttons('Lancer l’enchère',start,'Scanner',scan)
 }
 function bid(i){
  owner=i;price+=25;paint()
@@ -107,35 +109,6 @@ function finish(){
  el('info').textContent='Le rival va-t-il revendre plus cher que sa mise ?'
  buttons('Oui, bénéfice',()=>reveal(true),'Non',()=>reveal(false))
  }
- function reveal(guess){unpack(won,guess,settle)}
- function settle(guess,extra){
- save.played=true
- let [icon,name,value]=item
- const rarity=value>=1000?'Légendaire':value>=500?'Épique':value>=240?'Rare':'Commun'
- el('loot').hidden=false
- el('loot').innerHTML=(model?'':'<span>'+icon+'</span>')+name+'<b>'+value+' $</b><small>'+rarity+(extra?' • Poche secrète +75 $':'')+'</small>'
- if(won){
- save.cash+=value+extra-price;save.wins++
- if(!save.seen.includes(name))save.seen.push(name)
- el('info').textContent='Bilan total • '+(value+extra>=price?'Bénéfice +':'Perte ')+(value+extra-price)+' $'
- if(save.cash<75){save.cash+=250;el('info').textContent+=' • Aide +250 $'}
- persist()
- paint();el('clock').textContent='Vendu'
- }
- else {
- persist()
- const correct=guess===(value>price)
- let bonus=false
- if(correct){
- save.flair=(save.flair||0)+1
- if(save.flair===3){save.cash+=100;save.flair=0;bonus=true}
- persist()
- }
- el('info').textContent=bonus?'Défi réussi ! +100 $':(correct?'Bien vu ! ':'Raté ! ')+'Revente '+value+' $ pour '+price+' $ • Flair '+(save.flair||0)+'/3'
- paint()
- }
- el('back').hidden=false
- buttons('Valise suivante',round)
- }
+ function reveal(guess){showCargo(guess,won)}
 }
 </script></html>

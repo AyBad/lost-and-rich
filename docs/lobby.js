@@ -11,7 +11,7 @@ function home(){
  el('profile').textContent=(save.avatar||'😎 Pilote').split(' ')[0]+' '+(save.nick||'Voyageur')+'  ✎'
  el('wallet').textContent='🪙 '+save.cash+' $'
  el('ticket').innerHTML='✦　Défi Flair　'+(save.flair||0)+'/3　·　+100 $<span>Devine si ton rival fera un bénéfice.</span>'
- el('album').textContent='Collection '+save.seen.length+'/8'
+ el('album').textContent='Collection '+save.seen.length+'/'+items.length
 }
 function openPanel(id,title,detail=''){
  for(const name of ['edit','grid','login'])el(name).hidden=name!==id
@@ -33,7 +33,7 @@ el('apply').onclick=()=>{
 }
 el('ticket').onclick=()=>openPanel('rules','Le flair du voyageur','Quand un rival remporte la valise, prédis si sa revente dépassera la mise. Trois bonnes réponses te rapportent 100 $. Une erreur ne retire aucun point. Astuce : scanne la valise avant le départ !')
 el('album').onclick=()=>{
- el('grid').innerHTML=items.map(([icon,name,value])=>save.seen.includes(name)?'<div><span>'+icon+'</span>'+name+'<b>'+value+' $</b></div>':'<div><span>🔒</span>À découvrir</div>').join('')
+ el('grid').innerHTML=items.map(([icon,name,value,t])=>save.seen.includes(name)?'<div>'+thumbnail(name)+name+'<small style="color:'+hues[t]+'">'+tiers[t]+'</small><b>'+value+' $</b></div>':'<div><span>🔒</span>À découvrir</div>').join('')
  openPanel('grid','Mes trouvailles','Gagne une enchère pour ajouter son objet.')
 }
 el('play').onclick=()=>{

@@ -109,7 +109,7 @@ function buildCase(){
  const o=part(scene,new T.OctahedronGeometry(.055),gold,0,0,0)
  o.material.emissive.set(0xffb538);return o
  })
- const carrier=place(scene,new T.Group()),prizes=items.map((_,n)=>place(carrier,collectible(T,n,part,box)))
+ const carrier=place(scene,new T.Group()),prizes=[]
  // Contact shading follows the suitcase instead of the camera.
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=512;shadowCanvas.height=384
  const sc=shadowCanvas.getContext('2d')
@@ -188,24 +188,26 @@ function buildCase(){
  bag.position.y=-.19;bag.scale.setScalar(1)
  base.position.y=-.96;ring.position.y=-.83
  carrier.visible=halo.visible=false;light.intensity=0;sparks.forEach(o=>o.visible=false)
- orbit=0;last=0;sweep(0,0);camera.zoom=1.04
+ camera.position.x=0;orbit=0;last=0;sweep(0,0);camera.zoom=1.04
  dim.material.opacity=core.material.opacity=fire.material.opacity=0
  streaks.forEach(o=>o.material.opacity=0);stars.forEach(o=>o.scale.setScalar(0))
  canvas.parentNode.classList.add('model');resize()
  if(!reduced)frameId=requestAnimationFrame(still)
  },
- open(done){
+ open(done,again=false){
+ inspecting=false;turn=0
  opening=true;cancelAnimationFrame(frameId)
  const from=Math.atan2(Math.sin(bag.rotation.y),Math.cos(bag.rotation.y))
  const start=performance.now(),index=items.indexOf(item)
+ if(!prizes[index])prizes[index]=place(carrier,collectible(T,index,part,box))
  prizes.forEach((o,i)=>o.visible=i===index)
- const hue=index>=5?0xffab35:0x57aeff
- halo.material.color.set(hue)
+ const hue=hues[item[3]]
+ halo.material.color.set(hue);fire.material.color.set(hue);light.color.set(hue)
  let chimed=false,finished=false,clicked=false
  function frame(t){
  if(!canvas.clientWidth&&finished)return
- const sec=reduced?2.45:(t-start)/1000
- const f=clamp(sec/2.45),pop=ease((f-.25)/.25),rise=ease((f-.47)/.37)
+ const sec=reduced?2.45:(again?1.12:0)+(t-start)/1000
+ const f=clamp(sec/2.45),pop=again?1:ease((f-.25)/.25),rise=ease((f-.47)/.37)
  const burst=Math.sin(Math.PI*clamp((f-.31)/.5))
  const tension=Math.sin(Math.PI*clamp(f/.3))
  const rebound=Math.sin(Math.PI*clamp((f-.47)/.17))
@@ -213,7 +215,7 @@ function buildCase(){
  const after=Math.max(0,sec-2.45)
  sweep(sec+.55,pop)
  camera.zoom=1.035+.19*tension-.1*burst+.09*rise
- camera.position.x=2.8*Math.sin(f*Math.PI*1.6)*Math.sin(Math.PI*f)
+ camera.position.x=(again?.5:2.8)*Math.sin(f*Math.PI*1.6)*Math.sin(Math.PI*f)
  camera.lookAt(0,.14+.32*pop,0)
  camera.updateProjectionMatrix()
  bag.rotation.y=from*(1-ease(f/.38))+.19*pop+.04*Math.sin(sec*28)*tension
@@ -281,14 +283,4 @@ function setupCase(){
  el('spin').hidden=false
  try{model??=buildCase();model.reset()}
  catch{model=null;el('spin').hidden=true;el('stage').parentNode.classList.remove('model')}
-}
-function unpack(won,guess,complete){
- buttons('Ouverture…',null);el('action').disabled=true
- el('spin').hidden=true
- el('tag').hidden=true
- el('info').textContent='Découverte en cours…'
- tone(330)
- const done=()=>{tone(1046);complete(guess,won&&secret?75:0)}
- if(model)model.open(done)
- else done()
 }

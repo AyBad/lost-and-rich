@@ -43,3 +43,6 @@ article:not(.model) #loot span{animation:launch .85s ease-out}
 @keyframes floatIn{from{opacity:0;transform:translateY(25px)}}
 @keyframes launch{from{transform:translateY(95px) scale(.1) rotate(-60deg)}70%{transform:translateY(-12px) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.model #loot,article:not(.model) #loot span{animation:none}}
+#grid img{display:block;width:100%;border-radius:8px;margin-bottom:6px}
+#grid small{padding:3px}
+#price{font-size:clamp(20px,6.6vw,30px)}
