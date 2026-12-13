@@ -62,7 +62,16 @@ function collectible(T,n,part,box){
  case 5:
  block(0x732f1e,.8,2.71,.22,0,0,-.18,.1)
  for(const y of [-1,1])block(gold,.89,.13,.3,0,y,0)
- circle(gold,.85,0);circle(ink,.73,.083)
+ circle(gold,.85,0);circle(0x062b42,.73,.083)
+ hoop(gold,.76,.048,.118)
+ hoop(gold,.43,.009,.155)
+ for(let i=0;i<60;i++){
+ const a=i*Math.PI/30
+ block(cream,.011,.035,.01,.685*Math.sin(a),.685*Math.cos(a),.16).rotation.z=-a
+ }
+ circle(ink,.14,.118,0,-.23)
+ const needle=block(red,.018,.64,.018,-.14,-.245,.24);needle.rotation.z=-.53
+ for(const y of [-1.17,1.17])for(const x of [-.31,.31])block(gold,.018,.26,.018,x,y,-.063)
  for(let i=0;i<12;i++){
  let a=i*Math.PI/6
  block(gold,.052,.134,.04,.6*Math.sin(a),.6*Math.cos(a),.175).rotation.z=-a
