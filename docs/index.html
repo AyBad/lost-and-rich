@@ -9,11 +9,34 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <header><button id="profile"></button><aside id="wallet"></aside></header>
 <h1>LOST <em>& RICH</em></h1>
 <div id="terminal"><label>DXB　✈　DUBAÏ</label></div>
-<button id="play">Jouer aux enchères　›</button>
-<small>Solo　•　2 adversaires simulés　•　12 s</small>
+<nav id="modes"><button id="play">Solo　›</button><button id="duelBtn">Duel　›</button></nav>
+<small>Solo contre 2 robots · Duel à deux</small>
 <nav class="journey"><button class="minor" id="passport"></button><button class="minor" id="themes"></button></nav>
 <button id="ticket"></button>
 <nav><button class="minor" id="album">Collection</button><button class="minor" id="account">Mon compte</button></nav>
+</main>
+<main hidden id="duel">
+<header><button class="minor" id="exitDuel">‹ Accueil</button><strong>DUEL <em>DXB</em></strong></header>
+<div id="boarding">
+<h2>Trois valises, un duel</h2>
+<p>500 $ par manche. Le meilleur bénéfice cumulé gagne. Ta collection et tes pièces solo restent intactes.</p>
+<button id="localDuel">À deux sur ce téléphone</button>
+<hr><h3>Salle privée en ligne · test</h3>
+<small>Activation Firebase à confirmer. Connexion requise via Mon compte, même en anonyme. Ton pseudo est visible par ton adversaire.</small>
+<input id="joinCode" maxlength="8" placeholder="Code à 8 caractères" aria-label="Code de la salle" autocapitalize="characters">
+<button id="joinDuel">Rejoindre ou reprendre</button>
+<button class="minor" id="newDuel">Créer une salle</button>
+<p id="network" role="status"></p>
+</div>
+<div hidden id="arena">
+<b id="match"></b><h2 id="phase"></h2>
+<img id="parcel" alt="Valise du duel" src="routes/0.jpg">
+<section><div id="seat0"></div><div id="seat1"></div></section>
+<p id="auction" role="status"></p>
+<div id="duelActions"></div>
+<small id="duelHint"></small>
+<div id="results"></div>
+</div>
 </main>
 <dialog id="panel">
 <h2 id="heading"></h2>
@@ -48,6 +71,7 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <p id="info" aria-live="polite"></p><header><div id="price"></div><time id="clock"></time></header>
 <footer><button id="action"></button><button id="alt"></button></footer><small id="stats"></small><button class="minor" id="sound">Son coupé</button><button id="back" class="minor">Accueil</button></main>
 <script defer src="vendor/firebase-app-compat-11.10.0.js"></script>
+<script defer src="vendor/db.js"></script>
 <script defer src="firebase-init.js"></script>
 <script defer src="vendor/auth.js"></script>
 <script src="journey.js"></script>
@@ -56,6 +80,7 @@ section div{flex:1;background:#0a2e4c;border-radius:16px;padding:6px;border:2px 
 <script defer src="treasures.js"></script>
 <script defer src="case.js"></script>
 <script defer src="lobby.js"></script>
+<script defer src="duel.js"></script>
 <script>
 const el=id=>document.getElementById(id)
 let save={cash:1000,seen:[],wins:0},timer,owner,price,left,item,limit
@@ -65,7 +90,7 @@ function paint(){
  el('stats').textContent='Niv. '+level(journey())+' · '+journey().xp%100+'/100 XP · '+save.wins+' victoires · Album '+save.seen.length+'/'+items.length
  el('price').textContent=price+' $'
  el('clock').textContent='0:'+String(left).padStart(2,'0')
- document.querySelectorAll('section div').forEach((d,i)=>d.classList.toggle('lead',i===owner))
+ document.querySelectorAll('#game section div').forEach((d,i)=>d.classList.toggle('lead',i===owner))
 }
 function buttons(a,f,b,g){
  for(let [id,str,fn] of [['action',a,f],['alt',b,g]]){

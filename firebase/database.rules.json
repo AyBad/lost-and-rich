@@ -1,0 +1,76 @@
+{
+  "rules": {
+    "duelsV1": {
+      "$code": {
+        "a": {
+          ".write": "auth != null && $code.matches(/^[A-Z2-9]{8}$/) && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['id','at','nick','roll'])",
+          "id": {
+            ".read": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid)",
+            ".validate": "newData.val() === auth.uid"
+          },
+          "at": {
+            ".read": "auth != null && $code.matches(/^[A-Z2-9]{8}$/)",
+            ".validate": "newData.val() === now"
+          },
+          "nick": {
+            ".read": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid)",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+          },
+          "roll": {
+            ".validate": "newData.hasChildren(['0','1','2'])",
+            "$round": {
+              ".read": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid) && root.child('duelsV1').child($code).child('b/at').val() != null && now >= (root.child('duelsV1').child($code).child('b/at').val() + 4000 + ($round === '0' ? 0 : ($round === '1' ? 22000 : 44000))) + 14000",
+              ".validate": "$round.matches(/^[012]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000 && newData.val() % 1 === 0"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "b": {
+          ".write": "auth != null && $code.matches(/^[A-Z2-9]{8}$/) && !data.exists() && newData.exists() && root.child('duelsV1').child($code).child('a/at').val() != null && root.child('duelsV1').child($code).child('a/at').val() + 300000 > now && root.child('duelsV1').child($code).child('a/id').val() !== auth.uid",
+          ".validate": "newData.hasChildren(['id','at','nick','roll'])",
+          "id": {
+            ".read": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid)",
+            ".validate": "newData.val() === auth.uid"
+          },
+          "at": {
+            ".read": "auth != null && $code.matches(/^[A-Z2-9]{8}$/)",
+            ".validate": "newData.val() === now"
+          },
+          "nick": {
+            ".read": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid)",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+          },
+          "roll": {
+            ".validate": "newData.hasChildren(['0','1','2'])",
+            "$round": {
+              ".read": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid) && root.child('duelsV1').child($code).child('b/at').val() != null && now >= (root.child('duelsV1').child($code).child('b/at').val() + 4000 + ($round === '0' ? 0 : ($round === '1' ? 22000 : 44000))) + 14000",
+              ".validate": "$round.matches(/^[012]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000 && newData.val() % 1 === 0"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "bids": {
+          ".read": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid)",
+          "$round": {
+            ".write": "auth != null && (root.child('duelsV1').child($code).child('a/id').val() === auth.uid || root.child('duelsV1').child($code).child('b/id').val() === auth.uid) && $round.matches(/^[012]$/) && root.child('duelsV1').child($code).child('b/at').val() != null && now >= (root.child('duelsV1').child($code).child('b/at').val() + 4000 + ($round === '0' ? 0 : ($round === '1' ? 22000 : 44000))) && now < (root.child('duelsV1').child($code).child('b/at').val() + 4000 + ($round === '0' ? 0 : ($round === '1' ? 22000 : 44000))) + 14000 && newData.exists() && data.child('id').val() !== auth.uid",
+            ".validate": "newData.hasChildren(['id','price'])",
+            "id": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "price": {
+              ".validate": "newData.isNumber() && newData.val() <= 500 && newData.val() === (data.exists() ? data.val()+25 : 50)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

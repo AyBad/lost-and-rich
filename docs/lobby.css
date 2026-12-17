@@ -60,3 +60,26 @@ article:not(.model) #loot span{animation:launch .85s ease-out}
 .route img{width:82px;height:60px;border-radius:10px;object-fit:cover}
 .route small{padding:3px 0;font-size:12px}
 #travel:empty{display:none}
+#modes{align-items:stretch;margin:12px 5%}
+#modes button{flex:1;margin:0;font-size:21px}
+#duel{padding:10px 12px 24px}
+#duel header{padding:5px}
+#duel h2{color:#ffdc7b;font-size:22px;margin:12px 0}
+#duel p{padding:9px 0}
+#duel button{margin:6px 0}
+#boarding,#arena{margin-top:16px;background:linear-gradient(155deg,#184467,#061c36);border:1px solid #377297;padding:14px;border-radius:22px}
+#boarding button,#duelActions button{width:100%}
+#boarding hr{margin:22px 0 0;border:1px solid #34516a}
+#joinCode{text-transform:uppercase;text-align:center;letter-spacing:3px}
+#parcel{display:block;width:min(100%,32vh);aspect-ratio:1;margin:auto;object-fit:cover;border-radius:14px}
+#duel section{padding:12px 0 0}
+#duel section div{white-space:pre-line;overflow-wrap:anywhere}
+#results{font-size:14px;line-height:1.75;white-space:pre-line}
+#duelActions{display:flex;gap:8px}
+#duelActions button{flex:1;font-size:16px}
+#arena select{width:100%}
+#home #terminal{position:relative;overflow:hidden}
+#home #terminal label{z-index:2}
+#terminal:before{content:'✈';position:absolute;top:15%;left:-20%;color:white;font-size:26px;animation:takeoff 17s linear infinite;filter:drop-shadow(0 1px 5px #ffe4a3)}
+@keyframes takeoff{0%{transform:translate(0,30px) rotate(-8deg)}53%,100%{transform:translate(620px,-54px) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){#terminal:before{display:none}}

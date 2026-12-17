@@ -41,7 +41,7 @@ el('play').onclick=()=>{
  active=true
  el('home').hidden=true
  el('game').hidden=false
- const me=document.querySelector('section div:last-child')
+ const me=document.querySelector('#game section div:last-child')
  me.querySelector('span').textContent=(save.avatar||'😎').split(' ')[0]
  me.lastChild.textContent=save.nick||'Toi'
  me.style.overflowWrap='anywhere'
